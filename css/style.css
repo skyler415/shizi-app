@@ -133,6 +133,13 @@ main { max-width: 560px; margin: 0 auto; padding: 14px; }
 .layer { position: fixed; inset: 0; background: #f2f4fb; z-index: 50; overflow-y: auto; }
 .hidden { display: none !important; }
 .scroll { max-width: 560px; margin: 0 auto; padding: 14px 14px 90px; }
+.card-scroll { padding-bottom: 130px; }
+.card-cta {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 56;
+  max-width: 560px; margin: 0 auto;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(242,244,251,0) 0%, #f2f4fb 45%);
+}
 .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal { background: #fff; border-radius: 16px; padding: 18px; max-width: 380px; width: 100%; }
 .seg { display: flex; gap: 8px; flex-wrap: wrap; }

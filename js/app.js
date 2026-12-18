@@ -175,10 +175,11 @@ function openCard(ch) {
     html += '</div>';
   }
   html += '</div>';
-  html += learned
+  const cta = learned
     ? '<button class="btn primary big" onclick="APP.closeCard()">再读一遍，真棒 🎉</button>'
     : '<button class="btn primary big" onclick="APP.markLearned(\'' + ch + '\')">我学会了 ✅ +2⭐</button>';
-  $('#cardLayer').innerHTML = '<div class="scroll">' + html + '</div>';
+  // 底部悬浮 CTA：滚动到任何位置都可直接点击
+  $('#cardLayer').innerHTML = '<div class="scroll card-scroll">' + html + '</div><div class="card-cta">' + cta + '</div>';
   $('#cardLayer').classList.remove('hidden');
   $('#cardLayer').scrollTop = 0;
   if (window.HANZI_DATA && window.HANZI_DATA[ch] && window.HanziWriter) initStroke(ch);
