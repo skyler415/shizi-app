@@ -153,7 +153,7 @@ function openCard(ch) {
   let html = '<div class="card-top"><button class="btn ghost sm" onclick="APP.closeCard()">← 返回</button><span class="muted sm">' + (learned ? '✅ 已学过 · ' : '🌱 新字 · ') + c.lesson + '</span></div>';
   html += '<div class="card-hero"><button class="btn sound" onclick="APP.speakCh(\'' + ch + '\')">🔊</button><div class="big-char kai" onclick="APP.speakCh(\'' + ch + '\')">' + ch + '</div><div class="py-big">' + c.py + ' · ' + c.strokes + '画</div><div class="muted xs">点一点，听读音</div></div>';
   if (window.HANZI_DATA && window.HANZI_DATA[ch] && window.HanziWriter) {
-    html += '<div class="panel"><b>✍️ 笔顺</b><div class="stroke-row"><div id="strokeBox"></div><div class="stroke-btns"><button class="btn sm" onclick="APP.strokeAnimate()">▶️ 看笔顺</button><button class="btn sm" onclick="APP.strokeQuiz()">✍️ 描红</button></div></div></div>';
+    html += '<div class="panel"><b>✍️ 笔顺</b><div class="stroke-row"><div id="strokeBox"></div><div class="stroke-btns"><button class="btn" onclick="APP.strokeAnimate()">▶️ 看笔顺</button><button class="btn" onclick="APP.strokeQuiz()">✍️ 描红</button></div></div></div>';
   }
   html += '<div class="panel"><div class="mode-tabs">' +
     ['image', 'story', 'life'].map(function (m) {
@@ -192,9 +192,13 @@ function initStroke(ch) {
   const mount = $('#strokeBox');
   if (!mount || !window.HanziWriter) return;
   try {
+    // 书写区随屏幕放大：保证小朋友手指描红空间（200-280px）
+    const size = Math.min(280, Math.max(200, Math.floor(window.innerWidth * 0.6)));
+    mount.style.width = size + 'px';
+    mount.style.height = size + 'px';
     cardWriter = HanziWriter.create(mount, ch, {
-      width: 150, height: 150, padding: 5, showOutline: true,
-      strokeAnimationSpeed: 1.5, delayBetweenStrokes: 260,
+      width: size, height: size, padding: 8, showOutline: true,
+      strokeAnimationSpeed: 1.2, delayBetweenStrokes: 320,
       charDataLoader: function (c) { return window.HANZI_DATA[c]; }
     });
     cardWriter.animateCharacter();
@@ -203,8 +207,18 @@ function initStroke(ch) {
 function strokeAnimate() { if (cardWriter) cardWriter.animateCharacter(); }
 function strokeQuiz() {
   if (!cardWriter) return;
-  cardWriter.quiz({ showHintAfterMisses: 2 });
-  toast('按笔画顺序描红吧');
+  cardWriter.quiz({
+    showHintAfterMisses: 1,
+    leniency: 1.6, // 描红容差放宽，小朋友手抖也容易成功
+    onComplete: function () {
+      S.stars += 1;
+      save();
+      const sc = $('#starCount');
+      if (sc) sc.textContent = S.stars;
+      toast('描红完成 🎉 ⭐+1');
+    }
+  });
+  toast('用手指按笔画顺序描红');
 }
 function closeCard() { $('#cardLayer').classList.add('hidden'); $('#cardLayer').innerHTML = ''; cardWriter = null; }
 function markLearned(ch) {
