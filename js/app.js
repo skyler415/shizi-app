@@ -39,11 +39,12 @@ const AGE_LABEL = { preschool: '5-6岁', g1: '6-7岁', upper: '7岁+' };
 const LS_KEY = 'shizi_island_v1';
 let S = null;
 function defaultState() {
-  return { stars: 0, learned: {}, review: {}, wrong: {}, settings: { age: null, tts: true, dailyNew: 5, mode: null }, firstRun: true };
+  return { stars: 0, learned: {}, review: {}, wrong: {}, ui: { open: {} }, settings: { age: null, tts: true, dailyNew: 5, mode: null }, firstRun: true };
 }
 function load() {
   try { S = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState(); } catch (e) { S = defaultState(); }
   if (!S.settings) S.settings = { age: null, tts: true, dailyNew: 5, mode: null };
+  if (!S.ui) S.ui = { open: {} };
 }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
 load();
@@ -128,18 +129,52 @@ function learnHTML() {
     '<div class="pbar"><i style="width:' + Math.min(100, (newToday / S.settings.dailyNew) * 100) + '%"></i></div>' +
     '<div class="muted sm" style="margin-top:6px">已认 ' + done + ' / ' + DATA.length + ' 字 · 今日待复习 ' + dueN + ' 个</div></div>';
   LESSONS.forEach(function (ls) {
-    const chars = DATA.filter(function (c) { return c.lesson === ls; });
-    html += '<div class="panel"><div class="lesson-title">' + ls + '</div><div class="grid">';
-    chars.forEach(function (c) {
-      let badge = '';
-      if (S.review[c.ch] && S.review[c.ch].mastered) badge = '🏅';
-      else if (S.review[c.ch] && S.review[c.ch].due <= t && !S.review[c.ch].mastered) badge = '🔁';
-      else if (S.learned[c.ch]) badge = '✅';
-      html += '<button class="' + tileClass(c.ch) + '" onclick="APP.openCard(\'' + c.ch + '\')"><span class="badge">' + badge + '</span><span class="tc kai">' + c.ch + '</span><span class="py">' + c.py + '</span></button>';
-    });
-    html += '</div></div>';
+    const st = lessonState(ls);
+    const open = isLessonOpen(ls);
+    const pct = st.total ? Math.round((st.n / st.total) * 100) : 0;
+    html += '<div class="lesson-box"><button class="lesson-head" onclick="APP.toggleLesson(\'' + ls + '\')">' +
+      '<span class="l-name">' + ls + '</span>' +
+      '<span class="l-bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="l-prog">' + st.n + '/' + st.total + '</span>' +
+      '<span class="l-arrow">' + (open ? '▾' : '▸') + '</span></button>';
+    if (open) {
+      html += '<div class="grid">';
+      st.chars.forEach(function (c) {
+        let badge = '';
+        if (S.review[c.ch] && S.review[c.ch].mastered) badge = '🏅';
+        else if (S.review[c.ch] && S.review[c.ch].due <= t && !S.review[c.ch].mastered) badge = '🔁';
+        else if (S.learned[c.ch]) badge = '✅';
+        html += '<button class="' + tileClass(c.ch) + '" onclick="APP.openCard(\'' + c.ch + '\')"><span class="badge">' + badge + '</span><span class="tc kai">' + c.ch + '</span><span class="py">' + c.py + '</span></button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
   });
   return html;
+}
+function lessonState(ls) {
+  const chars = DATA.filter(function (c) { return c.lesson === ls; });
+  return {
+    chars: chars,
+    n: chars.filter(function (c) { return S.learned[c.ch]; }).length,
+    total: chars.length
+  };
+}
+function firstUnfinishedLesson() {
+  for (let i = 0; i < LESSONS.length; i++) {
+    const cs = DATA.filter(function (c) { return c.lesson === LESSONS[i]; });
+    if (cs.some(function (c) { return !S.learned[c.ch]; })) return LESSONS[i];
+  }
+  return LESSONS[0];
+}
+function isLessonOpen(ls) {
+  if (S.ui.open[ls] !== undefined) return S.ui.open[ls];
+  return ls === firstUnfinishedLesson();
+}
+function toggleLesson(ls) {
+  S.ui.open[ls] = !isLessonOpen(ls);
+  save();
+  render();
 }
 
 /* ============ 字卡 ============ */
@@ -673,7 +708,7 @@ function init() {
 document.addEventListener('DOMContentLoaded', init);
 
 window.APP = {
-  switchTab: switchTab,
+  switchTab: switchTab, toggleLesson: toggleLesson,
   openCard: openCard, closeCard: closeCard, setMode: setMode,
   speakCh: speakCh, speakT: speakT, speakPoem: speakPoem,
   markLearned: markLearned, strokeAnimate: strokeAnimate, strokeQuiz: strokeQuiz,
