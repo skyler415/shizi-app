@@ -39,12 +39,13 @@ const AGE_LABEL = { preschool: '5-6岁', g1: '6-7岁', upper: '7岁+' };
 const LS_KEY = 'shizi_island_v1';
 let S = null;
 function defaultState() {
-  return { stars: 0, learned: {}, review: {}, wrong: {}, ui: { open: {} }, settings: { age: null, tts: true, dailyNew: 5, mode: null }, firstRun: true };
+  return { stars: 0, learned: {}, review: {}, wrong: {}, written: {}, ui: { open: {} }, settings: { age: null, tts: true, dailyNew: 5, mode: null }, firstRun: true };
 }
 function load() {
   try { S = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState(); } catch (e) { S = defaultState(); }
   if (!S.settings) S.settings = { age: null, tts: true, dailyNew: 5, mode: null };
   if (!S.ui) S.ui = { open: {} };
+  if (!S.written) S.written = {};
 }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
 load();
@@ -212,7 +213,7 @@ function openCard(ch) {
   html += '</div>';
   const cta = learned
     ? '<button class="btn primary big" onclick="APP.closeCard()">再读一遍，真棒 🎉</button>'
-    : '<button class="btn primary big" onclick="APP.markLearned(\'' + ch + '\')">我学会了 ✅ +2⭐</button>';
+    : '<button class="btn primary big" onclick="APP.openWriteChallenge(\'' + ch + '\')">我学会了 · 写一写 ✏️</button>';
   // 底部悬浮 CTA：滚动到任何位置都可直接点击
   $('#cardLayer').innerHTML = '<div class="scroll card-scroll">' + html + '</div><div class="card-cta">' + cta + '</div>';
   $('#cardLayer').classList.remove('hidden');
@@ -257,16 +258,62 @@ function strokeQuiz() {
   toast('用手指按笔画顺序描红');
 }
 function closeCard() { $('#cardLayer').classList.add('hidden'); $('#cardLayer').innerHTML = ''; cardWriter = null; }
-function markLearned(ch) {
+function markLearned(ch, stars) {
+  stars = stars || 2;
   if (!S.learned[ch]) {
     S.learned[ch] = today();
     S.review[ch] = { stage: 0, due: today(), mastered: false };
-    S.stars += 2;
+    S.stars += stars;
+    if (stars >= 3) {
+      if (!S.written) S.written = {};
+      S.written[ch] = (S.written[ch] || 0) + 1;
+    }
     save();
-    toast('⭐+2 学会「' + ch + '」！稍后来巩固一下');
+    toast('⭐+' + stars + ' 学会「' + ch + '」！稍后来巩固一下');
   }
   closeCard();
   render();
+}
+/* ============ 默写挑战（田字格盲写） ============ */
+function openWriteChallenge(ch) {
+  cardWriter = null;
+  const c = byChar[ch];
+  const html = '<div class="card-top"><button class="btn ghost sm" onclick="APP.closeCard()">← 不写了</button><span class="muted sm">✏️ 默写挑战 · 写对 +3⭐</span></div>' +
+    '<div class="panel center"><div class="write-hint">🔊 <b>' + c.py + '</b> · ' + c.words.join('、') + '</div>' +
+    '<div class="muted xs" style="margin-top:4px">想一想这个字的样子，在田字格里按笔顺写出来</div>' +
+    '<div id="writeBox" class="tian-ge"></div>' +
+    '<div class="row-center" style="margin-top:12px"><button class="btn" onclick="APP.startWriteQuiz(\'' + ch + '\')">▶️ 开始写</button></div>' +
+    '<div id="writeFb" class="feedback center"></div></div>' +
+    '<button class="btn primary big" onclick="APP.markLearned(\'' + ch + '\', 2)">跳过挑战，直接学会 +2⭐</button>';
+  $('#cardLayer').innerHTML = '<div class="scroll card-scroll">' + html + '</div>';
+  $('#cardLayer').classList.remove('hidden');
+  $('#cardLayer').scrollTop = 0;
+  speak(c.py);
+}
+function startWriteQuiz(ch) {
+  const mount = $('#writeBox');
+  if (!mount || !window.HanziWriter || !window.HANZI_DATA[ch]) { markLearned(ch, 2); return; }
+  const size = Math.min(300, Math.max(220, Math.floor(window.innerWidth * 0.7)));
+  mount.style.width = size + 'px';
+  mount.style.height = size + 'px';
+  try {
+    cardWriter = HanziWriter.create(mount, ch, {
+      width: size, height: size, padding: 12,
+      showOutline: false, // 盲写：不显示轮廓，凭记忆写
+      charDataLoader: function (c) { return window.HANZI_DATA[c]; }
+    });
+    cardWriter.quiz({
+      showHintAfterMisses: 1, // 写错一次后淡提示该笔走向
+      leniency: 1.7,
+      onComplete: function () {
+        const fb = $('#writeFb');
+        if (fb) fb.innerHTML = '<div class="good pop">🎉 写对啦！笔顺满分！</div>';
+        speak('写得真棒');
+        setTimeout(function () { markLearned(ch, 3); }, 1300);
+      }
+    });
+    toast('按笔顺写出「' + byChar[ch].words[0] + '」的字');
+  } catch (e) { markLearned(ch, 2); }
 }
 
 /* ============ 复习 ============ */
@@ -708,7 +755,7 @@ function init() {
 document.addEventListener('DOMContentLoaded', init);
 
 window.APP = {
-  switchTab: switchTab, toggleLesson: toggleLesson,
+  switchTab: switchTab, toggleLesson: toggleLesson, openWriteChallenge: openWriteChallenge, startWriteQuiz: startWriteQuiz,
   openCard: openCard, closeCard: closeCard, setMode: setMode,
   speakCh: speakCh, speakT: speakT, speakPoem: speakPoem,
   markLearned: markLearned, strokeAnimate: strokeAnimate, strokeQuiz: strokeQuiz,
