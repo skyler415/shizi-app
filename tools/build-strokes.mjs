@@ -5,7 +5,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CHARS = '天地人你我他一二三四五上下口耳目手足站坐日月水火山石田禾对云雨风花鸟虫'.split('');
+// 从字库文件读取全部字符，增量下载缺失部分
+const store = { window: {} };
+for (const f of ['data.js', 'data2.js', 'data4.js']) {
+  const src = fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
+  new Function('window', src)(store.window);
+}
+const CHARS = [...new Set(store.window.SHIZI_DATA.map((c) => c.ch))];
+const existing = JSON.parse(fs.readFileSync(path.join(__dirname, '../js/strokes.js'), 'utf8').replace(/^window\.HANZI_DATA=/, '').replace(/;$/, '') || '{}');
+const todo = CHARS.filter((c) => !existing[c]);
+console.log('字库总字数:', CHARS.length, '| 已有笔顺:', Object.keys(existing).length, '| 待下载:', todo.length);
 
 function get(url) {
   return new Promise((resolve, reject) => {
@@ -22,9 +31,9 @@ function get(url) {
   });
 }
 
-const out = {};
+const out = { ...existing };
 const fail = [];
-for (const c of CHARS) {
+for (const c of todo) {
   try {
     const j = await get('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent(c) + '.json');
     out[c] = JSON.parse(j);
