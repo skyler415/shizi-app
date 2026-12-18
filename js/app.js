@@ -31,16 +31,18 @@ DATA.forEach((c) => { byChar[c.ch] = c; });
 const LESSONS = [];
 DATA.forEach((c) => { if (LESSONS.indexOf(c.lesson) < 0) LESSONS.push(c.lesson); });
 const SVG_POOL = DATA.filter((c) => c.origin.svg).map((c) => c.ch);
-// 游戏全量字池：学字页 85 字 + 课文单元游戏专用字（识字表全集，孩子课堂上已学过）
+// 游戏全量字池：2026 修订版识字表 280 字（学字页 85 字 + 课文/园地/拼音全部字）
 const GAME_POOL = (function () {
   const seen = {};
   const arr = [];
-  DATA.forEach(function (c) {
-    if (!seen[c.ch]) { seen[c.ch] = 1; arr.push({ ch: c.ch, word: c.words[0] }); }
+  (window.GAME_CHARS_V2 || []).forEach(function (c) {
+    if (!seen[c.ch]) { seen[c.ch] = 1; arr.push({ ch: c.ch, word: c.word, py: c.py }); }
   });
-  (window.GAME_CHARS || []).forEach(function (c) {
-    if (!seen[c.ch]) { seen[c.ch] = 1; arr.push(c); }
-  });
+  // 兜底：V2 未加载时退回学字字库 + 旧课文池
+  if (!arr.length) {
+    DATA.forEach(function (c) { if (!seen[c.ch]) { seen[c.ch] = 1; arr.push({ ch: c.ch, word: c.words[0] }); } });
+    (window.GAME_CHARS || []).forEach(function (c) { if (!seen[c.ch]) { seen[c.ch] = 1; arr.push(c); } });
+  }
   return arr;
 })();
 const MODE_LABEL = { image: '🔍 像什么', story: '📖 小故事', life: '🏠 生活里' };
