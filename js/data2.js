@@ -273,3 +273,107 @@ Object.assign(window.ORACLE_SVG, {
 // 《画》加入找字大冒险；句子复原加入课文短句
 window.POEMS.push({ title:'画', lines:['远看山有色，','近听水无声。','春去花还在，','人来鸟不惊。'] });
 window.SENT_FIX.push({ title:'画 · 古诗（公版）', text:'春去花还在。' });
+
+// ============ 游戏专用字池（课文单元，全量出题素材） ============
+// ⚠️ 字表按部编版 2016 版记忆整理，请对照课本识字表核对；与识字1-10 重复的字已排除。
+// 仅含游戏所需最小字段：ch（字）、py（拼音）、word（配词）。
+window.GAME_CHARS = [
+  // 课文1《秋天》
+  { ch:'秋', py:'qiū', word:'秋天' },
+  { ch:'气', py:'qì', word:'天气' },
+  { ch:'了', py:'le', word:'来了' },
+  { ch:'树', py:'shù', word:'大树' },
+  { ch:'叶', py:'yè', word:'叶子' },
+  { ch:'片', py:'piàn', word:'一片' },
+  { ch:'大', py:'dà', word:'大小' },
+  { ch:'飞', py:'fēi', word:'飞机' },
+  { ch:'会', py:'huì', word:'学会' },
+  { ch:'个', py:'gè', word:'一个' },
+  // 课文2《小小的船》
+  { ch:'的', py:'de', word:'我的' },
+  { ch:'船', py:'chuán', word:'小船' },
+  { ch:'两', py:'liǎng', word:'两个' },
+  { ch:'头', py:'tóu', word:'木头' },
+  { ch:'在', py:'zài', word:'现在' },
+  { ch:'里', py:'lǐ', word:'家里' },
+  { ch:'看', py:'kàn', word:'看书' },
+  { ch:'见', py:'jiàn', word:'看见' },
+  { ch:'闪', py:'shǎn', word:'闪亮' },
+  { ch:'星', py:'xīng', word:'星星' },
+  // 课文3《江南》
+  { ch:'江', py:'jiāng', word:'江水' },
+  { ch:'南', py:'nán', word:'南方' },
+  { ch:'可', py:'kě', word:'可以' },
+  { ch:'采', py:'cǎi', word:'采花' },
+  { ch:'莲', py:'lián', word:'莲花' },
+  { ch:'鱼', py:'yú', word:'小鱼' },
+  { ch:'东', py:'dōng', word:'东方' },
+  { ch:'西', py:'xī', word:'西瓜' },
+  { ch:'北', py:'běi', word:'北方' },
+  // 课文4《四季》（尖/地 与识字1、9 重复，不重复收录）
+  { ch:'说', py:'shuō', word:'说话' },
+  { ch:'春', py:'chūn', word:'春天' },
+  { ch:'青', py:'qīng', word:'青草' },
+  { ch:'蛙', py:'wā', word:'青蛙' },
+  { ch:'夏', py:'xià', word:'夏天' },
+  { ch:'弯', py:'wān', word:'弯弯' },
+  { ch:'就', py:'jiù', word:'就是' },
+  { ch:'冬', py:'dōng', word:'冬天' },
+  // 课文5《影子》
+  { ch:'影', py:'yǐng', word:'影子' },
+  { ch:'前', py:'qián', word:'前面' },
+  { ch:'后', py:'hòu', word:'后面' },
+  { ch:'黑', py:'hēi', word:'黑色' },
+  { ch:'狗', py:'gǒu', word:'小狗' },
+  { ch:'左', py:'zuǒ', word:'左手' },
+  { ch:'右', py:'yòu', word:'右手' },
+  { ch:'它', py:'tā', word:'它们' },
+  { ch:'朋', py:'péng', word:'朋友' },
+  { ch:'友', py:'yǒu', word:'好友' },
+  // 课文6《比尾巴》
+  { ch:'比', py:'bǐ', word:'比一比' },
+  { ch:'尾', py:'wěi', word:'尾巴' },
+  { ch:'巴', py:'bā', word:'嘴巴' },
+  { ch:'谁', py:'shuí', word:'是谁' },
+  { ch:'长', py:'cháng', word:'长短' },
+  { ch:'短', py:'duǎn', word:'短处' },
+  { ch:'把', py:'bǎ', word:'把手' },
+  { ch:'伞', py:'sǎn', word:'雨伞' },
+  { ch:'兔', py:'tù', word:'白兔' },
+  { ch:'最', py:'zuì', word:'最好' },
+  { ch:'公', py:'gōng', word:'公园' },
+  // 课文7《文具的家》
+  { ch:'文', py:'wén', word:'文具' },
+  { ch:'具', py:'jù', word:'文具' },
+  { ch:'次', py:'cì', word:'一次' },
+  { ch:'找', py:'zhǎo', word:'找到' },
+  { ch:'丢', py:'diū', word:'丢失' },
+  { ch:'哪', py:'nǎ', word:'哪里' },
+  { ch:'新', py:'xīn', word:'新书' },
+  { ch:'平', py:'píng', word:'平安' },
+  // 课文8《一分钟》（坐 与识字3 重复）
+  { ch:'钟', py:'zhōng', word:'闹钟' },
+  { ch:'元', py:'yuán', word:'一元' },
+  { ch:'洗', py:'xǐ', word:'洗手' },
+  { ch:'共', py:'gòng', word:'一共' },
+  { ch:'已', py:'yǐ', word:'已经' },
+  { ch:'经', py:'jīng', word:'经过' },
+  // 课文9《动物王国开大会》（森/林 与识字9 重复）
+  { ch:'物', py:'wù', word:'动物' },
+  { ch:'虎', py:'hǔ', word:'老虎' },
+  { ch:'熊', py:'xióng', word:'小熊' },
+  { ch:'通', py:'tōng', word:'通过' },
+  { ch:'处', py:'chù', word:'到处' },
+  { ch:'参', py:'cān', word:'参加' },
+  { ch:'加', py:'jiā', word:'加法' },
+  // 课文10《小壁虎借尾巴》
+  { ch:'壁', py:'bì', word:'壁虎' },
+  { ch:'借', py:'jiè', word:'借书' },
+  { ch:'蚊', py:'wén', word:'蚊子' },
+  { ch:'蛇', py:'shé', word:'小蛇' },
+  { ch:'逃', py:'táo', word:'逃跑' },
+  { ch:'命', py:'mìng', word:'生命' },
+  { ch:'傻', py:'shǎ', word:'傻瓜' },
+  { ch:'转', py:'zhuǎn', word:'转身' },
+  { ch:'咬', py:'yǎo', word:'咬人' }
+];

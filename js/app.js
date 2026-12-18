@@ -31,6 +31,18 @@ DATA.forEach((c) => { byChar[c.ch] = c; });
 const LESSONS = [];
 DATA.forEach((c) => { if (LESSONS.indexOf(c.lesson) < 0) LESSONS.push(c.lesson); });
 const SVG_POOL = DATA.filter((c) => c.origin.svg).map((c) => c.ch);
+// 游戏全量字池：学字页 85 字 + 课文单元游戏专用字（识字表全集，孩子课堂上已学过）
+const GAME_POOL = (function () {
+  const seen = {};
+  const arr = [];
+  DATA.forEach(function (c) {
+    if (!seen[c.ch]) { seen[c.ch] = 1; arr.push({ ch: c.ch, word: c.words[0] }); }
+  });
+  (window.GAME_CHARS || []).forEach(function (c) {
+    if (!seen[c.ch]) { seen[c.ch] = 1; arr.push(c); }
+  });
+  return arr;
+})();
 const MODE_LABEL = { image: '🔍 像什么', story: '📖 小故事', life: '🏠 生活里' };
 const AGE_MODE = { preschool: 'image', g1: 'story', upper: 'life' };
 const AGE_LABEL = { preschool: '5-6岁', g1: '6-7岁', upper: '7岁+' };
@@ -464,7 +476,7 @@ function oraclePick(pick, target, btn) {
 /* ---- 听音选字 ---- */
 function soundRound() {
   if (G.idx >= G.rounds) return gameEnd('听音选字');
-  const pool = Object.keys(S.learned).length >= 4 ? Object.keys(S.learned) : DATA.map(function (c) { return c.ch; });
+  const pool = GAME_POOL.map(function (x) { return x.ch; });
   const target = pool[Math.floor(Math.random() * pool.length)];
   G._target = target;
   const opts = shuffle([target].concat(sample(pool.filter(function (c) { return c !== target; }), 3)));
@@ -489,11 +501,9 @@ function soundPick(pick, btn) {
 
 /* ---- 字词连线 ---- */
 function wordRound() {
-  const pool = Object.keys(S.learned).length >= 4 ? Object.keys(S.learned) : DATA.map(function (c) { return c.ch; });
-  const picks = sample(pool, 4);
-  const pairs = picks.map(function (ch) {
-    const c = byChar[ch];
-    return { ch: ch, word: c.words[Math.floor(Math.random() * c.words.length)] };
+  const picks = sample(GAME_POOL, 4);
+  const pairs = picks.map(function (p) {
+    return { ch: p.ch, word: p.word };
   });
   G.pairs = pairs; G.sel = null; G.left = pairs.length; G.rounds = 1;
   const wordsShuffled = shuffle(pairs);
