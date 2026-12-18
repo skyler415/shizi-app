@@ -1,5 +1,5 @@
 // 识字小岛 · Service Worker（离线缓存，改版本号即可刷新缓存）
-const CACHE = 'shizi-island-v13';
+const CACHE = 'shizi-island-v14';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/style.css',

@@ -31,6 +31,9 @@ DATA.forEach((c) => { byChar[c.ch] = c; });
 const LESSONS = [];
 DATA.forEach((c) => { if (LESSONS.indexOf(c.lesson) < 0) LESSONS.push(c.lesson); });
 const SVG_POOL = DATA.filter((c) => c.origin.svg).map((c) => c.ch);
+// 写字表（要求会写的字，课本 108 页）
+const WRITING = (window.WRITING_CHARS || []).filter(function (c) { return byChar[c]; });
+const WSET = {}; WRITING.forEach(function (c) { WSET[c] = 1; });
 // 游戏全量字池：2026 修订版识字表 280 字（学字页 85 字 + 课文/园地/拼音全部字）
 const GAME_POOL = (function () {
   const seen = {};
@@ -135,6 +138,14 @@ function tileClass(ch) {
   if (S.review[ch] && !S.review[ch].mastered && S.review[ch].due <= today()) cls += ' due';
   return cls;
 }
+function tileHTML(c) {
+  let badge = '';
+  if (S.review[c.ch] && S.review[c.ch].mastered) badge = '🏅';
+  else if (S.review[c.ch] && S.review[c.ch].due <= today() && !S.review[c.ch].mastered) badge = '🔁';
+  else if (S.learned[c.ch]) badge = '✅';
+  const wm = WSET[c.ch] ? '<span class="wmark">✏️</span>' : '';
+  return '<button class="' + tileClass(c.ch) + '" onclick="APP.openCard(\'' + c.ch + '\')">' + wm + '<span class="badge">' + badge + '</span><span class="tc kai">' + c.ch + '</span><span class="py">' + c.py + '</span></button>';
+}
 function learnHTML() {
   const t = today();
   const newToday = learnedToday();
@@ -143,6 +154,21 @@ function learnHTML() {
   let html = '<div class="panel"><div class="row-between"><div><b>🌱 今日新字</b> <span class="muted sm">建议 ' + S.settings.dailyNew + ' 个，已学 ' + newToday + ' 个</span></div></div>' +
     '<div class="pbar"><i style="width:' + Math.min(100, (newToday / S.settings.dailyNew) * 100) + '%"></i></div>' +
     '<div class="muted sm" style="margin-top:6px">已认 ' + done + ' / ' + DATA.length + ' 字 · 今日待复习 ' + dueN + ' 个</div></div>';
+  // 写字表速查面板
+  if (WRITING.length) {
+    const wDone = WRITING.filter(function (c) { return S.learned[c]; }).length;
+    const wPass = WRITING.filter(function (c) { return S.written && S.written[c]; }).length;
+    const wOpen = !!S.ui.openWrite;
+    html += '<div class="lesson-box"><button class="lesson-head" onclick="APP.toggleWritePanel()">' +
+      '<span class="l-name">✏️ 写字表</span>' +
+      '<span class="l-bar"><i style="width:' + Math.round((wDone / WRITING.length) * 100) + '%"></i></span>' +
+      '<span class="l-prog">会认 ' + wDone + '/' + WRITING.length + ' · 默写 ' + wPass + '</span>' +
+      '<span class="l-arrow">' + (wOpen ? '▾' : '▸') + '</span></button>';
+    if (wOpen) {
+      html += '<div class="grid">' + WRITING.map(function (ch) { return tileHTML(byChar[ch]); }).join('') + '</div>';
+    }
+    html += '</div>';
+  }
   LESSONS.forEach(function (ls) {
     const st = lessonState(ls);
     const open = isLessonOpen(ls);
@@ -154,18 +180,17 @@ function learnHTML() {
       '<span class="l-arrow">' + (open ? '▾' : '▸') + '</span></button>';
     if (open) {
       html += '<div class="grid">';
-      st.chars.forEach(function (c) {
-        let badge = '';
-        if (S.review[c.ch] && S.review[c.ch].mastered) badge = '🏅';
-        else if (S.review[c.ch] && S.review[c.ch].due <= t && !S.review[c.ch].mastered) badge = '🔁';
-        else if (S.learned[c.ch]) badge = '✅';
-        html += '<button class="' + tileClass(c.ch) + '" onclick="APP.openCard(\'' + c.ch + '\')"><span class="badge">' + badge + '</span><span class="tc kai">' + c.ch + '</span><span class="py">' + c.py + '</span></button>';
-      });
+      st.chars.forEach(function (c) { html += tileHTML(c); });
       html += '</div>';
     }
     html += '</div>';
   });
   return html;
+}
+function toggleWritePanel() {
+  S.ui.openWrite = !S.ui.openWrite;
+  save();
+  render();
 }
 function lessonState(ls) {
   const chars = DATA.filter(function (c) { return c.lesson === ls; });
@@ -704,6 +729,12 @@ function meHTML() {
   const mastered = Object.keys(S.review).filter(function (ch) { return S.review[ch].mastered; }).length;
   const wrongChars = Object.keys(S.wrong);
   let html = '<div class="panel center"><div class="stars-big">⭐ ' + S.stars + '</div><div class="muted sm">已认 ' + learned + ' / ' + total + ' 字 · 毕业 ' + mastered + ' 字 · 错字本 ' + wrongChars.length + ' 个</div></div>';
+  if (WRITING.length) {
+    const wDone = WRITING.filter(function (c) { return S.learned[c]; }).length;
+    const wPass = WRITING.filter(function (c) { return S.written && S.written[c]; }).length;
+    html += '<div class="panel"><b>✏️ 写字表（要求会写）</b><div class="ls-row"><span class="ls-name">会认</span><div class="pbar"><i style="width:' + Math.round((wDone / WRITING.length) * 100) + '%"></i></div><span class="muted sm">' + wDone + '/' + WRITING.length + '</span></div>' +
+      '<div class="ls-row"><span class="ls-name">默写过关</span><div class="pbar"><i style="width:' + Math.round((wPass / WRITING.length) * 100) + '%"></i></div><span class="muted sm">' + wPass + '/' + WRITING.length + '</span></div></div>';
+  }
   html += '<div class="panel"><b>📊 每课进度</b>' + LESSONS.map(function (ls) {
     const cs = DATA.filter(function (c) { return c.lesson === ls; });
     const n = cs.filter(function (c) { return S.learned[c.ch]; }).length;
@@ -786,7 +817,7 @@ function init() {
 document.addEventListener('DOMContentLoaded', init);
 
 window.APP = {
-  switchTab: switchTab, toggleLesson: toggleLesson, openWriteChallenge: openWriteChallenge, startWriteQuiz: startWriteQuiz, peekCharacter: peekCharacter,
+  switchTab: switchTab, toggleLesson: toggleLesson, toggleWritePanel: toggleWritePanel, openWriteChallenge: openWriteChallenge, startWriteQuiz: startWriteQuiz, peekCharacter: peekCharacter,
   openCard: openCard, closeCard: closeCard, setMode: setMode,
   speakCh: speakCh, speakT: speakT, speakPoem: speakPoem,
   markLearned: markLearned, strokeAnimate: strokeAnimate, strokeQuiz: strokeQuiz,
