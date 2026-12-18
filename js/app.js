@@ -151,7 +151,7 @@ function openCard(ch) {
   const mode = S.settings.mode || AGE_MODE[S.settings.age] || 'story';
   const svg = c.origin.svg ? ORACLE[c.origin.svg] : null;
   let html = '<div class="card-top"><button class="btn ghost sm" onclick="APP.closeCard()">← 返回</button><span class="muted sm">' + (learned ? '✅ 已学过 · ' : '🌱 新字 · ') + c.lesson + '</span></div>';
-  html += '<div class="card-hero"><button class="btn sound" onclick="APP.speakCh(\'' + ch + '\')">🔊</button><div class="big-char kai" onclick="APP.speakCh(\'' + ch + '\')">' + ch + '</div><div class="py-big">' + c.py + ' · ' + c.strokes + '画</div><div class="muted xs">点一点，听读音</div></div>';
+  html += '<div class="card-hero"><button class="btn sound" onclick="APP.speakCh(\'' + ch + '\')">🔊</button><span class="hero-char big-char kai" onclick="APP.speakCh(\'' + ch + '\')">' + ch + '</span><span class="py-big">' + c.py + ' · ' + c.strokes + '画</span><span class="muted xs">点字听读音</span></div>';
   if (window.HANZI_DATA && window.HANZI_DATA[ch] && window.HanziWriter) {
     html += '<div class="panel"><b>✍️ 笔顺</b><div class="stroke-row"><div id="strokeBox"></div><div class="stroke-btns"><button class="btn" onclick="APP.strokeAnimate()">▶️ 看笔顺</button><button class="btn" onclick="APP.strokeQuiz()">✍️ 描红</button></div></div></div>';
   }

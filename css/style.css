@@ -45,8 +45,10 @@ main { max-width: 560px; margin: 0 auto; padding: 14px; }
 
 /* 字卡 */
 .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.card-hero { text-align: center; padding: 6px 0 12px; }
-.card-hero .big-char { font-size: 96px; line-height: 1.15; cursor: pointer; }
+.card-hero { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 0 10px; flex-wrap: wrap; }
+.card-hero .btn.sound { width: 38px; height: 38px; font-size: 17px; margin-bottom: 0; flex-shrink: 0; }
+.hero-char { font-size: 48px; line-height: 1.1; cursor: pointer; }
+.card-hero .py-big { font-size: 15px; }
 .py-big { color: #4f7cff; font-size: 16px; font-weight: 600; margin-top: 4px; }
 .btn.sound { background: #e0f2fe; border: 0; border-radius: 50%; width: 46px; height: 46px; font-size: 20px; cursor: pointer; margin-bottom: 4px; }
 .mode-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
