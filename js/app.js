@@ -501,6 +501,12 @@ function oraclePick(pick, target, btn) {
 }
 
 /* ---- 听音选字 ---- */
+// 游戏池字信息：优先学字页完整字卡，缺失时回退游戏池条目（修复全量池后 byChar 查不到导致的卡死）
+function poolInfo(ch) {
+  if (byChar[ch]) return { py: byChar[ch].py, word: byChar[ch].words[0] };
+  const g = GAME_POOL.find(function (x) { return x.ch === ch; });
+  return g ? { py: g.py || '', word: g.word || ch } : { py: '', word: ch };
+}
 function soundRound() {
   if (G.idx >= G.rounds) return gameEnd('听音选字');
   const pool = GAME_POOL.map(function (x) { return x.ch; });
@@ -518,11 +524,11 @@ function soundPick(pick, btn) {
   const t = G._target;
   if (pick === t) {
     btn.classList.add('right');
-    addStar(); speak(byChar[t].words[0]);
+    addStar(); speak(poolInfo(t).word);
     setTimeout(function () { G.idx++; soundRound(); }, 900);
   } else {
     btn.classList.add('shake');
-    $('#ghint').textContent = '提示：拼音是 ' + byChar[t].py;
+    $('#ghint').textContent = '提示：拼音是 ' + poolInfo(t).py;
   }
 }
 
